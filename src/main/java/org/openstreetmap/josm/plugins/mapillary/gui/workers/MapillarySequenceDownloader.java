@@ -4,6 +4,7 @@ package org.openstreetmap.josm.plugins.mapillary.gui.workers;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -118,7 +119,7 @@ public class MapillarySequenceDownloader extends MapillaryUIDownloader<Mapillary
 
     private void getImageRange(int i, long[] imagesToGet, long[] images) {
         int retries = 0;
-        final Map<String, List<MapillaryNode>> map = MapillaryDownloader.downloadImages(imagesToGet);
+        final Map<String, List<MapillaryNode>> map = new HashMap<>(MapillaryDownloader.downloadImages(imagesToGet));
         while (retries < Config.getPref().getInt("mapillary.image.retries", 10) && (map.size() != 1
             || !map.containsKey(this.sequenceKey) || map.get(this.sequenceKey).size() != imagesToGet.length)) {
             MapillaryDownloader.downloadImages(imagesToGet).forEach(
