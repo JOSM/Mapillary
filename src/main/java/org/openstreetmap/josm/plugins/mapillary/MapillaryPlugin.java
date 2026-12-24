@@ -164,6 +164,7 @@ public class MapillaryPlugin extends Plugin implements Destroyable {
                 this.popupHandler.destroy();
                 this.popupHandler = null;
             }
+            toggleDialog.forEach(oldFrame::removeToggleDialog);
             toggleDialog.forEach(ToggleDialog::destroy);
             toggleDialog.clear();
         }
