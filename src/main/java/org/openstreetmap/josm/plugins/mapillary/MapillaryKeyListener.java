@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.locks.Lock;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
@@ -48,7 +49,7 @@ import org.openstreetmap.josm.tools.Utils;
  * @author Taylor Smock
  */
 public class MapillaryKeyListener implements PopupMenuListener, Destroyable {
-
+    private static final Pattern NUMBER_PATTERN = Pattern.compile("^\\d+$");
     private JPopupMenu menu;
     private PropertiesDialog properties;
     private final Map<JPopupMenu, List<String>> addedValues = new HashMap<>();
@@ -136,7 +137,8 @@ public class MapillaryKeyListener implements PopupMenuListener, Destroyable {
                 Map<Long, List<VectorNode>> map = data.getNodes().stream()
                     .filter(image -> MapillaryImageUtils.getKey(image) != 0)
                     .collect(Collectors.groupingBy(MapillaryImageUtils::getKey));
-                long[] missingImages = Stream.of(this.imageKey.split(";", 0)).mapToLong(Long::parseLong)
+                long[] missingImages = Stream.of(this.imageKey.split(";", 0))
+                    .filter(img -> NUMBER_PATTERN.matcher(img).matches()).mapToLong(Long::parseLong)
                     .filter(i -> !map.containsKey(i)).toArray();
                 map.clear(); // deallocate map
                 if (missingImages.length != 0) {
