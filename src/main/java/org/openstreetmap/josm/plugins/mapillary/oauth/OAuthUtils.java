@@ -305,8 +305,7 @@ public final class OAuthUtils {
         }
         MapillaryProperties.ACCESS_TOKEN_REFRESH_IN.put(Duration.of(amount, expireUnit).getSeconds());
 
-        Logging.info("Successful authentication with Mapillary, the access token is {0} expiring in {1} seconds",
-            accessToken, expiresIn);
+        Logging.info("Successful authentication with Mapillary, the access token expires in {0} seconds", expiresIn);
         // Saves the access token in preferences.
         return true;
     }

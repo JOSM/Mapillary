@@ -44,6 +44,7 @@ import org.openstreetmap.josm.gui.Notification;
 import org.openstreetmap.josm.gui.util.GuiHelper;
 import org.openstreetmap.josm.gui.widgets.JMultilineLabel;
 import org.openstreetmap.josm.plugins.mapillary.spi.preferences.MapillaryConfig;
+import org.openstreetmap.josm.plugins.mapillary.testutils.annotations.LoggingHandler;
 import org.openstreetmap.josm.plugins.mapillary.testutils.annotations.MapillaryURLWireMock;
 import org.openstreetmap.josm.plugins.mapillary.testutils.annotations.MapillaryURLWireMockErrors;
 import org.openstreetmap.josm.plugins.mapillary.utils.MapillaryProperties;
@@ -369,5 +370,17 @@ class OAuthUtilsTest {
             jsonObjectBuilder.add("token_type", tokenType);
         }
         return jsonObjectBuilder;
+    }
+
+    /**
+     * The access token is a credential, and must not end up in the logs
+     */
+    @Test
+    @LoggingHandler
+    void testAccessTokenIsNotLogged(LoggingHandler.TestHandler handler) {
+        assertTrue(OAuthUtils.updateAuthorization(
+            getUpdateAuthorizationJsonObjectBuilder(Duration.ofMinutes(20), "secret_token", "bearer").build()));
+        assertFalse(handler.getRecords().isEmpty(), "The login should be logged");
+        assertTrue(handler.getRecords().stream().noneMatch(r -> r.getMessage().contains("secret_token")));
     }
 }
