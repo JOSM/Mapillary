@@ -3,6 +3,7 @@ package org.openstreetmap.josm.plugins.mapillary.io.export;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.Graphics2D;
@@ -103,6 +104,31 @@ class MapillaryExportManagerTest {
         Future<?> future = MainApplication.worker.submit(manager);
         assertDoesNotThrow(() -> future.get(10, TimeUnit.SECONDS));
         assertTrue(handler.getRecords().isEmpty());
+    }
+
+    /**
+     * An image that cannot be decoded must be skipped instead of blocking the export forever
+     */
+    @Test
+    void testUndecodableImage(WireMockRuntimeInfo wireMockRuntimeInfo) {
+        MapillaryConfig
+            .setUrlsProvider(new MapillaryURLWireMock.WireMockServerMapillaryUrl(wireMockRuntimeInfo.getHttpBaseUrl()));
+        List<MapillaryNode> nodes = generateMapillaryNodes(wireMockRuntimeInfo, 3);
+        // Use a different url to avoid getting a cached image from another test
+        nodes.get(1).setOsmId(1_000_002, 1);
+        nodes.get(1).put(MapillaryImageUtils.ImageProperties.ID.toString(), "1000002");
+        nodes.get(1).put(MapillaryImageUtils.ImageProperties.THUMB_ORIGINAL_URL.toString(),
+            wireMockRuntimeInfo.getHttpBaseUrl() + "/image/undecodable");
+        wireMockRuntimeInfo.getWireMock().register(
+            WireMock.get("/image/undecodable").willReturn(WireMock.aResponse().withBody("This is not an image")));
+        MapillaryExportManager<MapillaryNode> manager = new MapillaryExportManager<>(nodes,
+            temporaryDirectory.toString());
+        Future<?> future = MainApplication.worker.submit(manager);
+        assertDoesNotThrow(() -> future.get(10, TimeUnit.SECONDS));
+        Path sequence = temporaryDirectory.resolve("test-sequence");
+        assertTrue(Files.exists(sequence.resolve("1.jpg")));
+        assertFalse(Files.exists(sequence.resolve("1000002.jpg")));
+        assertTrue(Files.exists(sequence.resolve("3.jpg")));
     }
 
     private static List<MapillaryNode> generateMapillaryNodes(WireMockRuntimeInfo wireMockRuntimeInfo, int count) {
