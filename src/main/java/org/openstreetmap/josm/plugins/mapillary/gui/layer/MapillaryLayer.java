@@ -870,7 +870,14 @@ public final class MapillaryLayer extends MVTLayer implements ActiveLayerChangeL
             // Use this.image instead of node to avoid changing sequences if the user selected a different
             // image while this method was running.
             if (tImage != null && Objects.equals(this.image, tImage)) {
-                this.setCurrentImage(tImage);
+                if (ImageViewerDialog.hasInstance() && !ImageViewerDialog.getInstance().isDialogShowing()) {
+                    // The user closed the viewer, and setCurrentImage would open it again. Only update the image.
+                    this.image = tImage;
+                    MapillaryImageEntry.getCachedEntry(tImage);
+                    this.invalidate();
+                } else {
+                    this.setCurrentImage(tImage);
+                }
             }
         }
     }
