@@ -112,8 +112,11 @@ public class MapillaryExportDownloadThread implements Runnable, ICachedLoaderLis
             } else {
                 bufferedImage = ImageIO.read(new ByteArrayInputStream(data.getContent()));
             }
-            this.queue.put(bufferedImage);
-            this.queueImages.put(this.image);
+            // The queues are read in lockstep, so an image and its metadata must be added together.
+            synchronized (this.queueImages) {
+                this.queue.put(bufferedImage);
+                this.queueImages.put(this.image);
+            }
             synchronized (this.queue) {
                 this.queue.notifyAll();
             }
