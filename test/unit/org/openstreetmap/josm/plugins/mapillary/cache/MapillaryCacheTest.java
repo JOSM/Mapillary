@@ -1,6 +1,7 @@
 // License: GPL. For details, see LICENSE file.
 package org.openstreetmap.josm.plugins.mapillary.cache;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -124,5 +125,19 @@ class MapillaryCacheTest {
     @Test
     void testMapillaryCacheTypes() {
         TestUtils.superficialEnumCodeCoverage(MapillaryCache.Type.class);
+    }
+
+    /**
+     * When the requested size has no url, the url of another size should be used
+     */
+    @Test
+    void testFallbackToOtherImageSize() {
+        final MapillaryNode image = new MapillaryNode();
+        image.setOsmId(1, 1);
+        image.put(MapillaryImageUtils.ImageProperties.ID.toString(), "1");
+        image.put(MapillaryImageUtils.ImageProperties.THUMB_1024_URL.toString(), "https://example.com/1024.jpg");
+        final MapillaryCache cache = new MapillaryCache(image, MapillaryCache.Type.ORIGINAL);
+        assertEquals("https://example.com/1024.jpg", cache.getUrl().toExternalForm());
+        assertEquals("1.1024", cache.getCacheKey());
     }
 }
