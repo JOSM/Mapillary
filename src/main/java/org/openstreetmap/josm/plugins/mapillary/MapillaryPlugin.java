@@ -164,7 +164,10 @@ public class MapillaryPlugin extends Plugin implements Destroyable {
                 this.popupHandler.destroy();
                 this.popupHandler = null;
             }
-            toggleDialog.forEach(oldFrame::removeToggleDialog);
+            // When JOSM closes the map, the map frame has already destroyed and removed its dialogs. They are only
+            // still there when the plugin is unloaded while the map is open.
+            toggleDialog.stream().filter(dialog -> oldFrame.getToggleDialog(dialog.getClass()) == dialog)
+                .forEach(oldFrame::removeToggleDialog);
             toggleDialog.forEach(ToggleDialog::destroy);
             toggleDialog.clear();
         }
