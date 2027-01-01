@@ -211,9 +211,10 @@ public class MapillaryCache extends JCSCachedTileLoaderJob<String, BufferedImage
                 String tKey = null;
                 URL tUrl = null;
                 for (Map.Entry<String, String> entry : image.getKeys().entrySet()) {
-                    if (MapillaryImageUtils.BASE_IMAGE_KEY.matcher(entry.getKey()).matches()) {
-                        String width = MapillaryImageUtils.BASE_IMAGE_KEY.matcher(entry.getKey()).group(1);
-                        tKey = MapillaryImageUtils.getKey(image) + '.' + width;
+                    final Matcher matcher = MapillaryImageUtils.BASE_IMAGE_KEY.matcher(entry.getKey());
+                    if (matcher.matches()) {
+                        String width = matcher.group(1);
+                        tKey = MapillaryImageUtils.getKey(image) + "." + width;
                         tUrl = new URL(entry.getValue());
                         break;
                     }
