@@ -106,6 +106,9 @@ public class MapillaryExportDownloadThread implements Runnable, ICachedLoaderLis
             return;
         }
         try {
+            if (data instanceof BufferedImageCacheEntry entry && entry.getImage() == null) {
+                throw new IOException("Could not decode Mapillary image " + MapillaryImageUtils.getKey(this.image));
+            }
             final BufferedImage bufferedImage;
             if (data instanceof BufferedImageCacheEntry) {
                 bufferedImage = ((BufferedImageCacheEntry) data).getImage();
@@ -121,6 +124,8 @@ public class MapillaryExportDownloadThread implements Runnable, ICachedLoaderLis
             Thread.currentThread().interrupt();
             Logging.error(e);
         } catch (IOException e) {
+            // The writer thread must not wait for an image that will never be queued.
+            this.exportWriterThread.decrementSize();
             Logging.error(e);
         }
     }
