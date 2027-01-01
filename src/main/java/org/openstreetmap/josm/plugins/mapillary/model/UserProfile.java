@@ -61,11 +61,8 @@ public record UserProfile(long key, String username, ImageIcon avatar) implement
      * @return The user profile
      */
     public static UserProfile getUser(long id) {
-        final var user = CACHE.computeIfAbsent(id, UserProfile::getNewUser);
-        if (NONE.equals(user)) {
-            CACHE.remove(id);
-        }
-        return user;
+        // Failed requests are cached as NONE, so that they are not repeated for every image from that user.
+        return CACHE.computeIfAbsent(id, UserProfile::getNewUser);
     }
 
     private static UserProfile getNewUser(long id) {
