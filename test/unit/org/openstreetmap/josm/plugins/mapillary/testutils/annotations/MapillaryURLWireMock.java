@@ -194,7 +194,7 @@ public @interface MapillaryURLWireMock {
                 graphics.setColor(Color.WHITE);
                 graphics.drawRect(0, 0, 2048, 2048);
                 ImageIO.write(bufferedImage, "png", imageOut);
-                server.stubFor(WireMock.get(WireMock.urlPathMatching("/thumb_([0-9]+)_([0-9]+)"))
+                server.stubFor(WireMock.get(WireMock.urlPathMatching("/thumb_([0-9]+|original)_([0-9]+)"))
                     .willReturn(WireMock.aResponse().withBody(imageOut.toByteArray())).atPriority(100));
             } catch (IOException exception) {
                 throw new UncheckedIOException(exception);
