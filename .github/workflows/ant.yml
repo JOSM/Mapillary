@@ -55,7 +55,7 @@ jobs:
     with:
       josm-revision: "r19387"
       java-version: 17
-      perform-revision-tagging: ${{ needs.check-release-needed.outputs.release_needed == 'true' }}
+      perform-revision-tagging: ${{ github.event_name != 'pull_request' && needs.check-release-needed.outputs.release_needed == 'true' }}
 
   add-mapillary-keys:
       runs-on: ubuntu-latest
