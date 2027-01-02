@@ -651,8 +651,14 @@ public class MapillaryImageEntry
         }
         if (this.equals(ImageViewerDialog.getCurrentImage())) {
             GuiHelper.runInEDT(() -> {
-                ImageViewerDialog.getInstance().displayImage(temporaryImageEntry);
-                ImageViewerDialog.getInstance().displayImage(this);
+                final var viewer = ImageViewerDialog.getInstance();
+                if (viewer.isDialogShowing()) {
+                    viewer.displayImage(temporaryImageEntry);
+                    viewer.displayImage(this);
+                } else if (viewer.hasImage()) {
+                    // The user closed the viewer, and displayImage would open it again.
+                    viewer.refresh();
+                }
             });
         }
     }
